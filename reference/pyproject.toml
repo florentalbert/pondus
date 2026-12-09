@@ -1,0 +1,33 @@
+# pyproject.toml
+[project]
+name = "pondus"
+version = "0.1.0"
+description = "Coach d'entraînement en ligne de commande, construit sur l'API Messages, puis sur le Claude Agent SDK"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.18",
+    "claude-agent-sdk>=0.2.190",
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "rich>=13",
+    "typer>=0.15",
+]
+
+[project.scripts]
+pondus = "pondus.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.23",
+    "pytest>=9",
+]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not live'"
+markers = ["live: appelle le vrai modèle (payant), lancé seulement avec -m live"]
+# Voulu à l'étape 11 (jour 2) : les outils de lecture sont autorisés d'office, l'écriture passe par le callback.
+filterwarnings = ["ignore:can_use_tool will not be invoked"]
