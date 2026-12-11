@@ -212,14 +212,17 @@ def show_usage(label: str, usage, model: str) -> None:
     """usage : n'importe quel objet avec input_tokens, output_tokens, cache_read_tokens, cache_write_tokens."""
     from types import SimpleNamespace
 
-    from pondus.api.cost import cost_usd
-
     api_usage = SimpleNamespace(input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
                                 cache_read_input_tokens=usage.cache_read_tokens,
                                 cache_creation_input_tokens=usage.cache_write_tokens)
+    try:
+        from pondus.api.cost import cost_usd
+
+        cost = f" · ~{cost_usd(api_usage, model):.4f} $"
+    except (ModuleNotFoundError, NotImplementedError):
+        cost = ""  # cost.py ne s'écrit qu'à l'étape 5 : d'ici là, pas de prix affiché
     console.print(f"\n[dim]{label} · {usage.input_tokens} tokens en entrée (+{usage.cache_read_tokens} lus, "
-                  f"+{usage.cache_write_tokens} écrits en cache) · {usage.output_tokens} en sortie · "
-                  f"~{cost_usd(api_usage, model):.4f} $[/dim]")
+                  f"+{usage.cache_write_tokens} écrits en cache) · {usage.output_tokens} en sortie{cost}[/dim]")
 
 
 def pick_tools(v2: bool):
